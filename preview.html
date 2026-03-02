@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Raid Bingo</title>
+<style>
+body {
+    background-color: #1e1f22;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(4, 120px);
+    grid-gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.cell {
+    background-color: #2b2d31;
+    padding: 10px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.cell:hover {
+    background-color: #3a3d44;
+}
+
+.marked {
+    background-color: #5865f2 !important;
+    color: white;
+    font-weight: bold;
+}
+
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #5865f2;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+</style>
+</head>
+<body>
+
+<h1>🎉 Raid Bingo 🎉</h1>
+<div class="board" id="board"></div>
+<button onclick="generateBoard()">New Board</button>
+
+<script>
+const phrases = [
+"Pumpkin Falls Behind",
+"Seersha Gets Lost",
+"Peter throws his hammer",
+"Grymm Sighs Heavily",
+"Someone accidentally leaves",
+"Someone dies by falling",
+"Barane kills a rat",
+"Healer on the damage board",
+"Kid Aggro",
+"Pet Aggros wrong boss",
+"Leeroy Jenkins"
+];
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function generateBoard() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+
+    let boardPhrases = [...phrases];
+
+    while (boardPhrases.length < 15) {
+        boardPhrases.push(
+            phrases[Math.floor(Math.random() * phrases.length)]
+        );
+    }
+
+    shuffle(boardPhrases);
+
+    for (let i = 0; i < 16; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        if (i === 5) { // Row 2, Column 2 = FREE
+            cell.textContent = "FREE";
+            cell.classList.add("marked");
+        } else {
+            cell.textContent = boardPhrases.pop();
+        }
+
+        cell.addEventListener("click", () => {
+            cell.classList.toggle("marked");
+            checkWin();
+        });
+
+        board.appendChild(cell);
+    }
+}
+
+function checkWin() {
+    const cells = document.querySelectorAll(".cell");
+    let grid = [];
+
+    for (let i = 0; i < 4; i++) {
+        grid[i] = [];
+        for (let j = 0; j < 4; j++) {
+            grid[i][j] = cells[i * 4 + j].classList.contains("marked");
+        }
+    }
+
+    for (let i = 0; i < 4; i++) {
+        if (grid[i].every(Boolean)) return alert("🎉 BINGO! 🎉");
+        if (grid.map(row => row[i]).every(Boolean)) return alert("🎉 BINGO! 🎉");
+    }
+
+    if ([0,1,2,3].every(i => grid[i][i])) return alert("🎉 BINGO! 🎉");
+    if ([0,1,2,3].every(i => grid[i][3-i])) return alert("🎉 BINGO! 🎉");
+}
+
+generateBoard();
+</script>
+
+</body>
+</html>
